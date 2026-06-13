@@ -8,122 +8,132 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@google/genai@0.1.1/dist/index.umd.min.js"></script>
+    
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<div class="container">
-    
-    <header class="app-header">
-        <div class="logo-area">
-            <div class="logo-icon">Sc</div>
-            <div class="logo-text">
-                <h1>Scan<span>Resume.ai</span></h1>
-            </div>
-        </div>
-        <div class="badge-client">Dual-Scan Architecture</div>
-    </header>
-
-    <main class="input-grid" id="input-block">
-        <div class="card">
-            <h2>1. Upload Resume</h2>
-            <p class="sub-label">Upload your resume in PDF format to extract raw keywords.</p>
-            <div class="drop-zone" id="drop-zone">
-                <div class="drop-zone-icon">☁️</div>
-                <p id="upload-status" style="color: var(--text-muted); opacity: 0.65; font-size: 0.95rem;">Drag & drop your PDF resume here, or browse</p>
-                <input type="file" id="file-input" accept="application/pdf">
-            </div>
-        </div>
-
-        <div class="card">
-            <h2>2. Target Job Description</h2>
-            <p class="sub-label">Paste the responsibilities and requirements of the role you want to match.</p>
-            <textarea id="jd-box" placeholder="Paste the job requirements, skills, and qualifications here..."></textarea>
-        </div>
-
-        <div class="action-container">
-            <button class="btn-prime" id="calc-btn">Scan</button>
-        </div>
-    </main>
-
-    <section id="out-block">
-        <div class="results-header-row">
-            <h2 style="font-size: 1.5rem; font-weight: 700;">Analysis Dashboard</h2>
-            <button class="btn-secondary" id="reset-btn">Scan New Resume</button>
-        </div>
-
-        <div class="dashboard-layout">
-            <div class="card score-panel">
-                <div class="svg-chart-box">
-                    <svg viewBox="0 0 36 36">
-                        <circle class="track" cx="18" cy="18" r="16"></circle>
-                        <circle class="fill" id="circle-indicator" cx="18" cy="18" r="16" stroke-dasharray="0, 100"></circle>
-                    </svg>
-                    <div class="score-label-overlay" id="score-text">0%</div>
+    <div class="container">
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="logo-icon">Sc</div>
+                <div class="logo-text">
+                    <h1>Scan<span>Resume.ai</span></h1>
                 </div>
-                <h4 style="color: var(--text-muted); font-size: 0.85rem; text-transform: uppercase;">Keyword Match Score</h4>
             </div>
+            
+            <div class="api-key-container" style="display: flex; align-items: center; gap: 8px;">
+                <input type="password" id="api-key-input" placeholder="Enter Gemini API Key" style="height: 36px; max-width: 200px; padding: 0.5rem; font-size: 0.8rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); background: #fafafa;">
+            </div>
+            
+            <div class="badge-client">Dual-Scan Architecture</div>
+        </header>
 
-            <div class="card verdict-box">
-                <h3 id="verdict-header">Matrix Calculations Running...</h3>
-                <p id="verdict-details">Parsing syntax distributions inside standard scope parameters.</p>
+        <div id="input-block" class="dashboard-grid">
+            <div class="card panel-upload">
+                <div class="panel-num">1</div>
+                <h2>Upload Resume</h2>
+                <p class="subtitle">Upload your resume in PDF format to extract raw keywords.</p>
                 
-                <div class="counter-row">
-                    <div class="count-stat m-prime">
-                        <h4>Identified Matches</h4>
-                        <div id="m-count">0</div>
+                <div id="drop-zone" class="drop-zone-wrapper">
+                    <div class="dz-content">
+                        <span class="dz-icon">☁️</span>
+                        <p>Drag & drop your PDF resume here, or <span class="browse-link">browse</span></p>
                     </div>
-                    <div class="count-stat x-prime">
-                        <h4>Critical Gaps</h4>
-                        <div id="x-count">0</div>
+                    <input type="file" id="file-input" accept="application/pdf" style="display: none;">
+                </div>
+                <div id="upload-status" class="status-tracker">No document active in memory buffer</div>
+            </div>
+
+            <div class="card panel-jd">
+                <div class="panel-num">2</div>
+                <h2>Target Job Description</h2>
+                <p class="subtitle">Paste the responsibilities and requirements of the role you want to match.</p>
+                <textarea id="jd-box" placeholder="Paste the job requirements, skills, or complete text framework here..."></textarea>
+                <button id="calc-btn" class="btn btn-primary">Scan & Match Matrix</button>
+            </div>
+        </div>
+
+        <div id="out-block" class="results-layout-block" style="display: none;">
+            <div class="dashboard-header-bar">
+                <h2>Analysis Dashboard</h2>
+                <button id="reset-btn" class="btn btn-secondary">Scan New Resume</button>
+            </div>
+
+            <div class="results-grid">
+                <div class="card score-donut-card">
+                    <h3>Overall Alignment</h3>
+                    <div class="radial-progress-wrapper">
+                        <svg class="radial-svg" viewBox="0 0 120 120">
+                            <circle class="bg" cx="60" cy="60" r="54"></circle>
+                            <circle id="circle-indicator" class="prog" cx="60" cy="60" r="54"></circle>
+                        </svg>
+                        <div id="score-text" class="radial-center-text">0%</div>
+                    </div>
+                    <div class="verdict-container">
+                        <h4 id="verdict-header">Evaluating...</h4>
+                        <p id="verdict-details"></p>
+                    </div>
+                </div>
+
+                <div class="card chart-card">
+                    <h3>Category Coverage Matrix</h3>
+                    <div class="chart-container-box">
+                        <canvas id="radarChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="card chart-card">
+                    <h3>Keyword Density Volumes</h3>
+                    <div class="chart-container-box">
+                        <canvas id="barChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="card chart-card">
+                    <h3>Distribution Index</h3>
+                    <div class="chart-container-box">
+                        <canvas id="doughnutChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pill-matrix-grid">
+                <div class="card pill-card">
+                    <h3>Matched Keywords (<span id="m-count">0</span>)</h3>
+                    <div id="match-pills" class="pill-flex-wrapper"></div>
+                </div>
+                <div class="card pill-card">
+                    <h3>Missing Keyword Gaps (<span id="x-count">0</span>)</h3>
+                    <div id="missing-pills" class="pill-flex-wrapper"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="ai-out-block" class="ai-insight-panel-block" style="display: none; margin-top: 2rem;">
+            <div class="card ai-card" style="border-left: 5px solid var(--accent);">
+                <div class="ai-card-header">
+                    <h2>✨ Gemini Deep-Scan Optimization Insights</h2>
+                    <p class="subtitle">Automated generative advice structure mapped using the Gemini LLM pipeline.</p>
+                </div>
+                
+                <div class="ai-content-layout">
+                    <div class="ai-actions-segment">
+                        <h3>Recommended Core Actions</h3>
+                        <ul id="api-improvement-list" class="action-list"></ul>
+                    </div>
+                    
+                    <div class="ai-template-segment">
+                        <h3>Tailored ATS Resume Blueprint Target</h3>
+                        <textarea id="ai-resume-output" readonly placeholder="Generating clean structured template vectors..."></textarea>
                     </div>
                 </div>
             </div>
         </div>
 
-        <div class="viz-grid">
-            <div class="card viz-card-third">
-                <h2>Category Alignment</h2>
-                <div class="chart-wrapper"><canvas id="radarChart"></canvas></div>
-            </div>
-            <div class="card viz-card-third">
-                <h2>Volume Proportions</h2>
-                <div class="chart-wrapper"><canvas id="barChart"></canvas></div>
-            </div>
-            <div class="card viz-card-third">
-                <h2>Skill Focus Matrix</h2>
-                <div class="chart-wrapper"><canvas id="doughnutChart"></canvas></div>
-            </div>
-        </div>
+        <button id="floating-ai-btn" class="floating-action-node">✨</button>
+    </div>
 
-        <div class="pills-grid">
-            <div class="card">
-                <h2 style="color: var(--success);">✔ Matched Tech Skills</h2>
-                <div class="pill-container" id="match-pills"></div>
-            </div>
-            <div class="card">
-                <h2 style="color: var(--danger);">❌ Missing Tech Gaps</h2>
-                <div class="pill-container" id="missing-pills"></div>
-            </div>
-        </div>
-    </section>
-
-    <section id="ai-out-block" style="display: none; margin-top: 2rem;">
-        <div class="card" style="border: 2px solid #818cf8; margin-bottom: 1.5rem;">
-            <h2 style="color: var(--primary); display: flex; align-items: center; gap: 8px;">✨ Upstream Improvement Advice</h2>
-            <p class="sub-label">Detailed insights from Gemini regarding exact career items you need to learn or improve.</p>
-            <ul id="ai-improvement-list" class="ai-list-styled"></ul>
-        </div>
-
-        <div class="card" style="border: 2px solid #10b981;">
-            <h2 style="color: var(--success);">📝 AI-Optimized Target Resume Template</h2>
-            <p class="sub-label">Copy this tailored structure text containing relevant vocabulary insertions to match your target job profile.</p>
-            <textarea id="ai-resume-output" readonly style="height: 350px; background-color: #0f172a; color: #f8fafc; font-family: monospace; font-size: 0.85rem; line-height: 1.4rem; padding: 1rem; border: none;"></textarea>
-        </div>
-    </section>
-
-</div>
-
-
-
+    <script src="script.js"></script>
 </body>
 </html>
