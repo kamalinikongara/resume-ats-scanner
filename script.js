@@ -99,7 +99,6 @@ document.getElementById('calc-btn').addEventListener('click', () => {
         return;
     }
 
-    // Run localized scanning matrix calculations
     globalCalculatedData = analyzeKeywords(resumeRawText, jdRawText);
     renderDashboardUI(globalCalculatedData);
 });
@@ -110,7 +109,6 @@ function analyzeKeywords(resume, jd) {
     const resumeWords = cleanStr(resume).split(/\s+/);
     const jdWords = cleanStr(jd).split(/\s+/);
     
-    // Core Technical Lexicon target keys
     const skillCategories = {
         languages: ["javascript", "python", "java", "typescript", "cpp", "c#", "ruby", "go", "rust", "php", "sql", "html", "css", "r", "swift"],
         frameworks: ["react", "angular", "vue", "next.js", "nodejs", "express", "django", "flask", "spring", "laravel", "tailwind", "bootstrap"],
@@ -123,7 +121,6 @@ function analyzeKeywords(resume, jd) {
     let categoryScores = { languages: 0, frameworks: 0, cloudDevOps: 0, dataAI: 0 };
     let categoryTotals = { languages: 0, frameworks: 0, cloudDevOps: 0, dataAI: 0 };
 
-    // Parse structures
     Object.keys(skillCategories).forEach(cat => {
         skillCategories[cat].forEach(skill => {
             const inJD = jdWords.includes(skill) || jd.toLowerCase().includes(" " + skill + " ");
@@ -140,7 +137,6 @@ function analyzeKeywords(resume, jd) {
         });
     });
 
-    // Fallback normalization parameters
     Object.keys(categoryTotals).forEach(cat => {
         if (categoryTotals[cat] === 0) categoryTotals[cat] = 1; 
     });
@@ -166,7 +162,6 @@ function renderDashboardUI(data) {
     document.getElementById('input-block').classList.add('dimmed');
     document.getElementById('out-block').style.display = 'block';
 
-    // Circle Score UI update animations
     document.getElementById('score-text').textContent = `${data.score}%`;
     const circle = document.getElementById('circle-indicator');
     const radius = circle.r.baseVal.value;
@@ -175,7 +170,6 @@ function renderDashboardUI(data) {
     circle.style.strokeDasharray = `${circumference} ${circumference}`;
     circle.style.strokeDashoffset = offset;
 
-    // Verdict copy mutations
     const vHeader = document.getElementById('verdict-header');
     const vDetails = document.getElementById('verdict-details');
     if (data.score >= 75) {
@@ -195,13 +189,11 @@ function renderDashboardUI(data) {
     document.getElementById('m-count').textContent = data.matches.length;
     document.getElementById('x-count').textContent = data.gaps.length;
 
-    // Pill badge injections
     const matchBox = document.getElementById('match-pills');
     const missBox = document.getElementById('missing-pills');
     matchBox.innerHTML = data.matches.map(s => `<span class="badge-pill match">${s}</span>`).join('') || '<em style="color:var(--text-muted); font-size:0.85rem;">None</em>';
     missBox.innerHTML = data.gaps.map(s => `<span class="badge-pill miss">${s}</span>`).join('') || '<em style="color:var(--text-muted); font-size:0.85rem;">None</em>';
 
-    // Chart initializations
     initCharts(data);
 }
 
@@ -250,9 +242,9 @@ document.getElementById('reset-btn').addEventListener('click', () => {
 // ✨ DOWNSTREAM GEN RESUME AI INTERFACE (Gemini API)
 // ==========================================
 document.getElementById('floating-ai-btn').addEventListener('click', async () => {
-    // 🔒 CALL DYNAMIC SECURE API KEY VALIDATOR LINK
+    // 🔒 GET SECURE API STORAGE VALS
     const apiKey = getApiKey();
-    if (!apiKey) return; // Halt script run immediately if user haven't keyed input field
+    if (!apiKey) return; 
 
     if (!resumeRawText || !jdRawText) {
         alert("Please parse your document data matrices utilizing the Standard Match Scan system before invoking AI advice modules.");
@@ -264,7 +256,6 @@ document.getElementById('floating-ai-btn').addEventListener('click', async () =>
     aiButton.textContent = "⏳";
 
     try {
-        // Correct Google Gen AI Web implementation format mapping
         const { GoogleGenAI } = window['@google/genai'];
         const ai = new GoogleGenAI({ apiKey: apiKey });
 
@@ -297,21 +288,18 @@ document.getElementById('floating-ai-btn').addEventListener('click', async () =>
         });
 
         const rawText = response.text.trim();
-        // Extract plain JSON structural layer safely
         const jsonStartIndex = rawText.indexOf('{');
         const jsonEndIndex = rawText.lastIndexOf('}') + 1;
         const cleanJsonString = rawText.substring(jsonStartIndex, jsonEndIndex);
         
         const parsedResult = JSON.parse(cleanJsonString);
 
-        // Update target AI DOM frameworks blocks
         const listContainer = document.getElementById('ai-improvement-list');
         listContainer.innerHTML = parsedResult.actions.map(action => `<li>${action}</li>`).join('');
 
         const textOutput = document.getElementById('ai-resume-output');
         textOutput.value = parsedResult.template;
 
-        // Display module interface block node layout
         document.getElementById('ai-out-block').style.display = 'block';
         window.scrollTo({ top: document.getElementById('ai-out-block').offsetTop, behavior: 'smooth' });
 
