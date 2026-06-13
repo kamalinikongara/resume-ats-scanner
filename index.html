@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ResuLyzer Engine | Dual-Engine ATS Optimizer</title>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@google/genai@0.1.1/dist/index.umd.min.js"></script>
+</head>
+<body>
+
+<div class="container">
+    
+    <header class="app-header">
+        <div class="logo-area">
+            <div class="logo-icon">Sc</div>
+            <div class="logo-text">
+                <h1>Scan<span>Resume.ai</span></h1>
+            </div>
+        </div>
+        <div class="badge-client">Dual-Scan Architecture</div>
+    </header>
+
+    <main class="input-grid" id="input-block">
+        <div class="card">
+            <h2>1. Upload Resume</h2>
+            <p class="sub-label">Upload your resume in PDF format to extract raw keywords.</p>
+            <div class="drop-zone" id="drop-zone">
+                <div class="drop-zone-icon">☁️</div>
+                <p id="upload-status" style="color: var(--text-muted); opacity: 0.65; font-size: 0.95rem;">Drag & drop your PDF resume here, or browse</p>
+                <input type="file" id="file-input" accept="application/pdf">
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>2. Target Job Description</h2>
+            <p class="sub-label">Paste the responsibilities and requirements of the role you want to match.</p>
+            <textarea id="jd-box" placeholder="Paste the job requirements, skills, and qualifications here..."></textarea>
+        </div>
+
+        <div class="action-container">
+            <button class="btn-prime" id="calc-btn">Scan</button>
+        </div>
+    </main>
+
+    <section id="out-block">
+        <div class="results-header-row">
+            <h2 style="font-size: 1.5rem; font-weight: 700;">Analysis Dashboard</h2>
+            <button class="btn-secondary" id="reset-btn">Scan New Resume</button>
+        </div>
+
+        <div class="dashboard-layout">
+            <div class="card score-panel">
+                <div class="svg-chart-box">
+                    <svg viewBox="0 0 36 36">
+                        <circle class="track" cx="18" cy="18" r="16"></circle>
+                        <circle class="fill" id="circle-indicator" cx="18" cy="18" r="16" stroke-dasharray="0, 100"></circle>
+                    </svg>
+                    <div class="score-label-overlay" id="score-text">0%</div>
+                </div>
+                <h4 style="color: var(--text-muted); font-size: 0.85rem; text-transform: uppercase;">Keyword Match Score</h4>
+            </div>
+
+            <div class="card verdict-box">
+                <h3 id="verdict-header">Matrix Calculations Running...</h3>
+                <p id="verdict-details">Parsing syntax distributions inside standard scope parameters.</p>
+                
+                <div class="counter-row">
+                    <div class="count-stat m-prime">
+                        <h4>Identified Matches</h4>
+                        <div id="m-count">0</div>
+                    </div>
+                    <div class="count-stat x-prime">
+                        <h4>Critical Gaps</h4>
+                        <div id="x-count">0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="viz-grid">
+            <div class="card viz-card-third">
+                <h2>Category Alignment</h2>
+                <div class="chart-wrapper"><canvas id="radarChart"></canvas></div>
+            </div>
+            <div class="card viz-card-third">
+                <h2>Volume Proportions</h2>
+                <div class="chart-wrapper"><canvas id="barChart"></canvas></div>
+            </div>
+            <div class="card viz-card-third">
+                <h2>Skill Focus Matrix</h2>
+                <div class="chart-wrapper"><canvas id="doughnutChart"></canvas></div>
+            </div>
+        </div>
+
+        <div class="pills-grid">
+            <div class="card">
+                <h2 style="color: var(--success);">✔ Matched Tech Skills</h2>
+                <div class="pill-container" id="match-pills"></div>
+            </div>
+            <div class="card">
+                <h2 style="color: var(--danger);">❌ Missing Tech Gaps</h2>
+                <div class="pill-container" id="missing-pills"></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="ai-out-block" style="display: none; margin-top: 2rem;">
+        <div class="card" style="border: 2px solid #818cf8; margin-bottom: 1.5rem;">
+            <h2 style="color: var(--primary); display: flex; align-items: center; gap: 8px;">✨ Upstream Improvement Advice</h2>
+            <p class="sub-label">Detailed insights from Gemini regarding exact career items you need to learn or improve.</p>
+            <ul id="ai-improvement-list" class="ai-list-styled"></ul>
+        </div>
+
+        <div class="card" style="border: 2px solid #10b981;">
+            <h2 style="color: var(--success);">📝 AI-Optimized Target Resume Template</h2>
+            <p class="sub-label">Copy this tailored structure text containing relevant vocabulary insertions to match your target job profile.</p>
+            <textarea id="ai-resume-output" readonly style="height: 350px; background-color: #0f172a; color: #f8fafc; font-family: monospace; font-size: 0.85rem; line-height: 1.4rem; padding: 1rem; border: none;"></textarea>
+        </div>
+    </section>
+
+</div>
+
+
+
+</body>
+</html>
